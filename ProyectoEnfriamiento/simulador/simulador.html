@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ley de Enfriamiento - Simulación Criogénica</title>
+  <link rel="stylesheet" href="../estilo/estilos.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Anime.js CDN para las animaciones de la secuencia -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+  <style>
+    /* === (TU CSS EXISTENTE EN LÍNEA) ===
+       He conservado tus estilos principales y añadí solo lo necesario
+       para la animación overlay sin eliminar nada. */
+
+    /* === FONDO INTERACTIVO DE ENERGÍA VIOLETA === */
+    body {
+      margin: 0;
+      overflow-y: auto;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top, #090017, #000010);
+      color: #fff;
+      min-height: 100vh;
+      animation: fadeBody 1.2s ease-out;
+    }
+
+    @keyframes fadeBody {
+      from { opacity: 0; transform: scale(1.02); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    #fondo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    #particles {
+      width: 100%;
+      height: 100%;
+    }
+
+    .diapositiva {
+      position: relative;
+      z-index: 1;
+      margin: 60px auto;
+      padding: 40px;
+      max-width: 900px;
+      background: rgba(20, 0, 50, 0.6);
+      border-radius: 25px;
+      box-shadow: 0 0 40px rgba(150, 0, 255, 0.3);
+      text-align: center;
+      animation: fadeIn 1s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    h1, h2 {
+      color: #cbaaff;
+      text-shadow: 0 0 10px #a05cff;
+    }
+
+    h1 {
+      animation: glowPulse 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 15px #b07fff; }
+      to { text-shadow: 0 0 35px #d0a0ff; }
+    }
+
+    .foto {
+      width: 80%;
+      border-radius: 20px;
+      margin: 20px 0;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+    }
+
+    .btn {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: linear-gradient(90deg, #5a00ff, #9b4dff);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(150, 50, 255, 0.6);
+    }
+
+    .btn:hover {
+      transform: scale(1.07);
+      background: linear-gradient(90deg, #8e2de2, #4a00e0);
+      box-shadow: 0 0 30px rgba(180, 100, 255, 0.9), 0 0 60px rgba(150, 0, 255, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .inputs {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+    }
+
+    input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #777;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      text-align: center;
+      width: 150px;
+    }
+
+    canvas {
+      display: block;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 400px;
+      pointer-events: auto;
+      margin-top: 20px;
+    }
+
+    /* 🌟 Resultado con efecto de panel digital */
+    #resultado {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(50, 0, 80, 0.4);
+      box-shadow: 0 0 15px rgba(200, 100, 255, 0.3);
+      border: 1px solid rgba(180, 120, 255, 0.4);
+      animation: popIn 0.7s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* 💫 Efectos visuales de riesgo */
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px 2px rgba(255, 152, 0, 0.4); }
+      100% { box-shadow: 0 0 15px 6px rgba(255, 152, 0, 0.8); }
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.3); opacity: 0.8; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* ============================
+       NUEVO PANEL: MEDICIÓN REAL
+       ============================ */
+    .medicionBox {
+      margin-top: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 820px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .medicionBox label { font-size: 0.95rem; display:block; margin-bottom:6px; color:#ddd; }
+    .medicionItem { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:120px; }
+    .medicionActions { width:100%; display:flex; gap:10px; justify-content:center; margin-top:8px; }
+
+    .smallNote { font-size:0.85rem; color:#cfc7ff; opacity:0.9; margin-top:6px; text-align:center; }
+
+    /* ============================
+       OVERLAY DE ANIMACIÓN (mantener)
+       ============================ */
+    #animOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30; /* por encima del panel */
+      display: none; /* se activa solo al simular */
+      align-items: center;
+      justify-content: center;
+      background: rgba(5,5,10,0.85);
+      border-radius: 20px;
+      padding: 30px;
+      color: #fff;
+    }
+
+    #animCard {
+      width: 88%;
+      max-width: 820px;
+      min-height: 300px;
+      background: linear-gradient(180deg, rgba(25,5,50,0.95), rgba(10,0,20,0.9));
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepTitle {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f3f3ff;
+      text-shadow: 0 0 12px #a66bff;
+    }
+
+    .calcBox {
+      width: 100%;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .calcItem {
+      min-width: 140px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    .calcValue {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .progressBar {
+      width: 80%;
+      height: 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progressInner {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg,#7a00ff,#00b3ff);
+      transition: width 0.4s linear;
+    }
+
+    .minuteDisplay {
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+
+    .tempDisplay {
+      font-size: 1.6rem;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+
+    /* estado color en recuadro */
+    .estadoSeguro { background: rgba(0,255,128,0.08); color: #00ff80; border: 1px solid rgba(0,255,128,0.12); }
+    .estadoRiesgo  { background: rgba(255,165,0,0.06); color: orange; border: 1px solid rgba(255,165,0,0.12); }
+    .estadoDano    { background: rgba(255,0,0,0.06); color: red; border: 1px solid rgba(255,0,0,0.12); }
+
+    /* botón cerrar animación (solo para pruebas) */
+    #skipAnim {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px dashed rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 🌌 Fondo interactivo -->
+  <div id="fondo">
+    <canvas id="particles"></canvas>
+  </div>
+
+  <!-- 🌡️ Diapositiva 1 -->
+  <section class="diapositiva" id="problema">
+    <h1>🚛 Transporte Criogénico de Pajillas</h1>
+    <p style="font-size:18px; text-align:justify; line-height:1.6;">
+      En el proceso de inseminación artificial, las pajillas con material genético 
+      deben conservarse en contenedores con <strong>nitrógeno líquido</strong> a temperaturas cercanas a <strong>-196 °C</strong>.  
+      Este proyecto aplica la <strong>Ley de Enfriamiento de Newton</strong> para simular el comportamiento térmico 
+      y detectar condiciones de <strong>riesgo o daño</strong> durante el transporte.
+    </p>
+    <img src="../imagenes/transporte.jpg" class="foto" alt="Transporte de pajillas">
+    <button class="btn" onclick="mostrarSimulacion()">Iniciar Simulación ▶️</button>
+  </section>
+
+  <!-- 🧪 Diapositiva 2 -->
+  <section class="diapositiva" id="simulacion" style="display:none; position: relative;">
+    <h2>🧪 Simulación Térmica</h2>
+
+    <div class="inputs">
+      <label>🌡️ Temp. inicial (°C):</label>
+      <!-- añadí step y inputmode; onkeydown permite el signo menos correctamente -->
+      <input type="number" id="tempInicial" value="-196" step="0.1" inputmode="numeric" onkeydown="return allowMinus(event, this)">
+
+      <label>🌬️ Temp. ambiente (°C):</label>
+      <input type="number" id="tempAmbiente" value="25" step="0.1" inputmode="numeric" onkeydown="return allowMinus(event, this)">
+
+      <label>⏱️ Tiempo (min):</label>
+      <input type="number" id="tiempo" value="120" step="1" inputmode="numeric">
+
+      <label>📉 Constante k:</label>
+      <input type="number" id="k" value="0.02" step="0.0001" inputmode="decimal">
+
+      <button class="btn" id="btnSimular" onclick="calcularEnfriamiento()">Simular con k ingresada 🔍</button>
+    </div>
+
+    <!-- ========== NUEVO PANEL: CALCULAR k A PARTIR DE MEDICIÓN REAL ========== -->
+    <div class="medicionBox" aria-label="Panel para calcular k desde medición real">
+      <div class="medicionItem">
+        <label for="meas_T0">T₀ (°C)</label>
+        <input id="meas_T0" type="number" value="-196" step="0.1" inputmode="numeric" onkeydown="return allowMinus(event, this)">
+      </div>
+      <div class="medicionItem">
+        <label for="meas_Tamb">Tₐ (°C)</label>
+        <input id="meas_Tamb" type="number" value="25" step="0.1" inputmode="numeric" onkeydown="return allowMinus(event, this)">
+      </div>
+      <div class="medicionItem">
+        <label for="meas_time">Tiempo (min)</label>
+        <input id="meas_time" type="number" value="60" step="1" inputmode="numeric">
+      </div>
+      <div class="medicionItem">
+        <label for="meas_Tafter">T después (°C)</label>
+        <input id="meas_Tafter" type="number" value="-160" step="0.1" inputmode="numeric" onkeydown="return allowMinus(event, this)">
+      </div>
+
+      <div class="medicionActions">
+        <button class="btn" id="btnCalcK" onclick="calcularDesdeMedicion()">Calcular k y simular 🔁</button>
+        <button class="btn" id="btnFillK" onclick="copiarKAMain()">Copiar k al panel principal</button>
+      </div>
+
+      <div style="width:100%; text-align:center;">
+        <div class="smallNote">Usa este panel para introducir una medición real (T₀, Tₐ, tiempo, T después) y que el sistema calcule k automáticamente y haga la simulación.</div>
+      </div>
+    </div>
+    <!-- =================================================================== -->
+
+    <h3 id="resultado"></h3>
+    <canvas id="grafica" width="600" height="300"></canvas>
+    <br>
+    <button class="btn" onclick="volverInicio()">⬅️ Volver al Problema</button>
+
+    <!-- OVERLAY de la animación (cubrirá el panel de simulación) -->
+    <div id="animOverlay" aria-hidden="true">
+      <div id="animCard" role="dialog" aria-live="polite">
+        <div class="stepTitle" id="stepTitle">Preparando simulación...</div>
+
+        <div class="calcBox" id="calcBox">
+          <div class="calcItem">
+            <div>Constante k</div>
+            <div class="calcValue" id="displayK">0.00</div>
+          </div>
+          <div class="calcItem">
+            <div>Tiempo (min)</div>
+            <div class="calcValue" id="displayT">0</div>
+          </div>
+          <div class="calcItem" id="estadoBox">
+            <div id="estadoLabel">Estado</div>
+            <div class="calcValue" id="estadoValor">—</div>
+          </div>
+        </div>
+
+        <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+          <div class="progressBar"><div class="progressInner" id="progressInner"></div></div>
+          <div class="minuteDisplay" id="minuteDisplay">Min: 0</div>
+          <div class="tempDisplay" id="tempDisplay">T = 0 °C</div>
+        </div>
+
+        <button id="skipAnim" title="Saltar animación (solo pruebas)">Saltar animación</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Proyecto educativo sobre la Ley de Enfriamiento de Newton — Simulación criogénica © 2025</p>
+  </footer>
+
+  <script>
+  /*********************
+   * Código existente *
+   *********************/
+  let chart;
+
+  // función pequeña para permitir escribir '-' en inputs numéricos cuando se coloca al inicio
+  function allowMinus(e, el) {
+    // permitir control keys
+    const controlKeys = ['Backspace','Tab','ArrowLeft','ArrowRight','Delete','Enter','Home','End'];
+    if (controlKeys.includes(e.key)) return true;
+    // permitir ctrl/cmd combos
+    if (e.ctrlKey || e.metaKey) return true;
+    // permitir números, punto y la tecla menos si es la primera posición y aún no existe
+    if (e.key === '-') {
+      // solo permitir '-' si aún no está y el caret está al inicio
+      const hasMinus = el.value.indexOf('-') !== -1;
+      if (!hasMinus && el.selectionStart === 0) return true;
+      return false;
+    }
+    // permitir números y el punto (.) y coma (por si): verificamos con regex
+    if (/^[0-9\.,]$/.test(e.key)) return true;
+    // cualquier otra tecla la bloqueamos
+    return false;
+  }
+
+  function mostrarSimulacion() {
+    document.getElementById("problema").style.display = "none";
+    document.getElementById("simulacion").style.display = "block";
+  }
+
+  function volverInicio() {
+    document.getElementById("problema").style.display = "block";
+    document.getElementById("simulacion").style.display = "none";
+  }
+
+  /************************************************
+   * CALCULAR ENFRIAMIENTO (usa k proporcionada)
+   ************************************************/
+  function calcularEnfriamiento() {
+    const T_ini = parseFloat(document.getElementById('tempInicial').value);
+    const T_amb = parseFloat(document.getElementById('tempAmbiente').value);
+    const t = Math.max(0, Math.floor(parseFloat(document.getElementById('tiempo').value) || 0)); // entero
+    const k = parseFloat(document.getElementById('k').value);
+
+    if (!isFinite(T_ini) || !isFinite(T_amb) || !isFinite(t) || !isFinite(k) || t < 0) {
+      alert('Por favor ingresa valores válidos en el panel principal.');
+      return;
+    }
+
+    // Calculamos la temperatura final (solo para mostrar después)
+    const T_t = T_amb + (T_ini - T_amb) * Math.exp(-k * t);
+
+    // Crear arrays minuto a minuto (1 por 1)
+    const tiempos = [];
+    const temps = [];
+    for (let i = 0; i <= t; i += 1) {
+      tiempos.push(i);
+      temps.push(T_amb + (T_ini - T_amb) * Math.exp(-k * i));
+    }
+
+    // Preparamos colores por punto (según temp)
+    const coloresPuntos = temps.map(temp => {
+      if (temp <= -150 && temp >= -196) return "#00ff80";
+      else if (temp > -150 && temp <= -130) return "orange";
+      else if (temp > -130) return "red";
+      else return "#00bfff";
+    });
+
+    // Mensaje final (se mostrará al terminar la animación)
+    let mensaje, color;
+    if (T_t <= -150 && T_t >= -196) {
+      mensaje = "✅ Conservación segura: las pajillas están en condiciones óptimas.";
+      color = "#00ff80";
+    } else if (T_t > -150 && T_t <= -130) {
+      mensaje = "⚠️ Zona de riesgo: puede comenzar el daño celular, revisar el contenedor.";
+      color = "orange";
+    } else if (T_t > -130) {
+      mensaje = "❌ Dañadas: el semen se ha deteriorado irreversiblemente.";
+      color = "red";
+    } else {
+      mensaje = "❄️ Temperatura extremadamente baja: riesgo de fractura en el material genético.";
+      color = "#00bfff";
+    }
+
+    // Inicia la animación de pasos: mostramos overlay y ejecutamos la secuencia
+    runAnimationSequence({ T_ini, T_amb, k, t, tiempos, temps, coloresPuntos, mensaje, color });
+  }
+
+  /************************************************
+   * CALCULAR k DESDE MEDICIÓN REAL Y SIMULAR (A2)
+   * T(t) = T_a + (T0 - T_a) * e^{-k t}  =>  k = -1/t ln((T(t)-Ta)/(T0 - Ta))
+   ************************************************/
+  function calcularDesdeMedicion() {
+    const T0 = parseFloat(document.getElementById('meas_T0').value);
+    const Ta = parseFloat(document.getElementById('meas_Tamb').value);
+    const t = Math.max(0, Math.floor(parseFloat(document.getElementById('meas_time').value) || 0));
+    const T_after = parseFloat(document.getElementById('meas_Tafter').value);
+
+    if (!isFinite(T0) || !isFinite(Ta) || !isFinite(t) || !isFinite(T_after) || t <= 0) {
+      alert('Introduce valores válidos. Nota: el tiempo debe ser mayor que 0 minutos.');
+      return;
+    }
+
+    // Evitar división por cero o log de número no positivo
+    const numerador = (T_after - Ta);
+    const denominador = (T0 - Ta);
+
+    if (denominador === 0) {
+      alert('T₀ y Tₐ son iguales: no es posible calcular k (división por cero).');
+      return;
+    }
+
+    const ratio = numerador / denominador;
+
+    if (ratio <= 0) {
+      // ratio <= 0 da log <= -inf o no definido en reales; indicar posible error de medición
+      alert('No se puede calcular k: el cociente (T_después - Tₐ) / (T₀ - Tₐ) debe ser positivo. Revisa tus mediciones.');
+      return;
+    }
+
+    // calcular k
+    const k = - (1 / t) * Math.log(ratio);
+
+    if (!isFinite(k) || k < 0) {
+      alert('No se pudo calcular una constante k válida. Revisa los valores ingresados.');
+      return;
+    }
+
+    // rellenar el input principal k para comodidad del usuario
+    document.getElementById('k').value = Number(k).toFixed(6);
+
+    // Ahora generamos las series y llamamos al mismo flujo de animación
+    const tiempos = [];
+    const temps = [];
+    for (let i = 0; i <= t; i += 1) {
+      tiempos.push(i);
+      temps.push(Ta + (T0 - Ta) * Math.exp(-k * i));
+    }
+
+    const coloresPuntos = temps.map(temp => {
+      if (temp <= -150 && temp >= -196) return "#00ff80";
+      else if (temp > -150 && temp <= -130) return "orange";
+      else if (temp > -130) return "red";
+      else return "#00bfff";
+    });
+
+    // crear mensaje final con la temp a t (puede usar T_after o el calculado con la fórmula; preferimos el calculado por consistencia)
+    const T_t_calc = Ta + (T0 - Ta) * Math.exp(-k * t);
+
+    let mensaje, color;
+    if (T_t_calc <= -150 && T_t_calc >= -196) {
+      mensaje = "✅ Conservación segura: las pajillas están en condiciones óptimas.";
+      color = "#00ff80";
+    } else if (T_t_calc > -150 && T_t_calc <= -130) {
+      mensaje = "⚠️ Zona de riesgo: puede comenzar el daño celular, revisar el contenedor.";
+      color = "orange";
+    } else if (T_t_calc > -130) {
+      mensaje = "❌ Dañadas: el semen se ha deteriorado irreversiblemente.";
+      color = "red";
+    } else {
+      mensaje = "❄️ Temperatura extremadamente baja: riesgo de fractura en el material genético.";
+      color = "#00bfff";
+    }
+
+    // Lanzar animación con k calculada
+    runAnimationSequence({ T_ini: T0, T_amb: Ta, k, t, tiempos, temps, coloresPuntos, mensaje, color, source: 'medicion', measured: { T_after, k } });
+  }
+
+  // función auxiliar para copiar k calculado al panel principal (si deseas)
+  function copiarKAMain() {
+    const kIn = document.getElementById('k').value;
+    if (!kIn) {
+      alert('No hay valor de k para copiar. Primero calcúlalo desde las mediciones.');
+      return;
+    }
+    document.getElementById('k').value = Number(kIn).toFixed(6);
+    alert('k copiado al panel principal.');
+  }
+
+  /************************************************
+   * SECUENCIA DE ANIMACIÓN (Anime.js + JS puros)
+   * Esta función ahora acepta un objeto opcional 'source' para saber si vino de medición.
+   ************************************************/
+  function runAnimationSequence({ T_ini, T_amb, k, t, tiempos, temps, coloresPuntos, mensaje, color, source, measured }) {
+    const overlay = document.getElementById('animOverlay');
+    const stepTitle = document.getElementById('stepTitle');
+    const displayK = document.getElementById('displayK');
+    const displayT = document.getElementById('displayT');
+    const progressInner = document.getElementById('progressInner');
+    const minuteDisplay = document.getElementById('minuteDisplay');
+    const tempDisplay = document.getElementById('tempDisplay');
+    const estadoBox = document.getElementById('estadoBox');
+    const estadoValor = document.getElementById('estadoValor');
+    const estadoLabel = document.getElementById('estadoLabel');
+
+    overlay.style.display = 'flex';
+    overlay.setAttribute('aria-hidden', 'false');
+
+    // Paso 1: mostrar k (animado)
+    stepTitle.textContent = 'Paso 1 — Leyendo constante k';
+    displayK.textContent = '0.000000';
+    displayT.textContent = t;
+    estadoValor.textContent = '—';
+
+    // animar el número k desde 0 hasta k usando anime.js
+    let kFloat = Number(k) || 0;
+    anime({
+      targets: { val: 0 },
+      val: kFloat,
+      round: 6,
+      duration: 900,
+      easing: 'easeOutQuart',
+      update: function(anim) {
+        // anime.js guarda el valor en anim.animations[0].currentValue
+        displayK.textContent = Number(anim.animations[0].currentValue).toFixed(6);
+      },
+      complete: function() {
+        // breve pausa y luego avanzar a la iteración minuto a minuto
+        setTimeout(() => {
+          animateMinutes();
+        }, 500);
+      }
+    });
+
+    // permitir saltar la animación (solo para pruebas)
+    const btnSkip = document.getElementById('skipAnim');
+    let skipRequested = false;
+    function doSkip() { skipRequested = true; }
+    btnSkip.addEventListener('click', doSkip, { once: true });
+
+    // Animación minuto por minuto (se ejecuta después del paso 1)
+    function animateMinutes() {
+      stepTitle.textContent = 'Paso 2 — Simulación minuto a minuto';
+      displayT.textContent = t;
+
+      const total = tiempos.length - 1;
+      if (total <= 0) {
+        // no hay minutos, proceder a finalizar
+        finishAnimation();
+        return;
+      }
+
+      // tiempo por iteración (ajusta duración total según t)
+      // Limitar duración para no alargar demasiado: si hay muchos minutos, aceleramos.
+      const maxTotalMs = 1800; // duración total aproximada para la animación minutos (ms)
+      let durationPer = Math.max(60, Math.floor(maxTotalMs / Math.max(1, total)));
+
+      // Si t es pequeño (pocos minutos), hacerlo un poco más lento
+      if (total <= 10) durationPer = 120;
+
+      // Recorremos minutos secuencialmente con delay
+      let i = 0;
+      progressInner.style.width = '0%';
+      minuteDisplay.textContent = `Min: 0`;
+      tempDisplay.textContent = `T = ${temps[0].toFixed(2)} °C`;
+
+      function step() {
+        if (skipRequested) {
+          // Si el usuario pidió saltar, terminamos rápido
+          finishAnimation();
+          return;
+        }
+
+        const currentMinute = tiempos[i];
+        const currentTemp = temps[i];
+        const pct = Math.round((i / total) * 100);
+
+        // actualizar displays
+        minuteDisplay.textContent = `Min: ${currentMinute}`;
+        tempDisplay.textContent = `T = ${currentTemp.toFixed(2)} °C`;
+        progressInner.style.width = `${pct}%`;
+
+        // actualizar estado visual (cajas)
+        if (currentTemp <= -150 && currentTemp >= -196) {
+          estadoBox.className = 'calcItem estadoSeguro';
+          estadoValor.textContent = 'Seguro';
+        } else if (currentTemp > -150 && currentTemp <= -130) {
+          estadoBox.className = 'calcItem estadoRiesgo';
+          estadoValor.textContent = 'Riesgo';
+        } else if (currentTemp > -130) {
+          estadoBox.className = 'calcItem estadoDano';
+          estadoValor.textContent = 'Dañado';
+        } else {
+          estadoBox.className = 'calcItem';
+          estadoValor.textContent = 'Muy frío';
+        }
+
+        // pequeño pulso en la temperatura
+        anime({
+          targets: '#tempDisplay',
+          scale: [1, 1.08, 1],
+          duration: durationPer,
+          easing: 'easeOutBack'
+        });
+
+        i++;
+        if (i <= total) {
+          setTimeout(step, durationPer);
+        } else {
+          // completado
+          progressInner.style.width = `100%`;
+          setTimeout(() => {
+            finishAnimation();
+          }, 400);
+        }
+      } // step
+
+      // iniciar
+      step();
+    } // animateMinutes
+
+    // Finalizar animación: mostrar resultado y desaparecer overlay
+    function finishAnimation() {
+      stepTitle.textContent = 'Paso 3 — Resultado final';
+      // mostrar resultado en overlay antes de cerrar
+      const finalTemp = temps[temps.length - 1];
+      tempDisplay.textContent = `T final = ${finalTemp.toFixed(2)} °C`;
+      minuteDisplay.textContent = `Min: ${t}`;
+      // animación de brillo en el cuadro estado
+      anime({
+        targets: '#animCard',
+        scale: [1, 1.02, 1],
+        duration: 700,
+        easing: 'easeInOutSine'
+      });
+
+      // breve pausa y luego cerramos overlay y dibujamos la gráfica
+      setTimeout(() => {
+        // ocultar overlay con fade-out
+        anime({
+          targets: '#animOverlay',
+          opacity: [1, 0],
+          duration: 600,
+          easing: 'linear',
+          complete: function() {
+            document.getElementById('animOverlay').style.display = 'none';
+            document.getElementById('animOverlay').style.opacity = 1;
+            // al cerrar overlay, actualizar el resultado textual (en panel) y dibujar la gráfica
+            document.getElementById('resultado').innerHTML = `
+              Después de ${t} minutos, la temperatura será de 
+              <strong>${finalTemp.toFixed(2)} °C</strong><br>
+              <span style="color:${(finalTemp <= -150 && finalTemp >= -196) ? '#00ff80' : (finalTemp > -150 && finalTemp <= -130) ? 'orange' : (finalTemp > -130) ? 'red' : '#00bfff'}; font-weight:bold;">
+              ${ (finalTemp <= -150 && finalTemp >= -196) ? '✅ Conservación segura' : (finalTemp > -150 && finalTemp <= -130) ? '⚠️ Zona de riesgo' : (finalTemp > -130) ? '❌ Dañadas' : '❄️ Temperatura extremadamente baja' }
+              </span>
+            `;
+            // crear la gráfica (la misma lógica anterior)
+            createChart(tiempos, temps, coloresPuntos);
+            // Si la animación vino desde medición, mostrar un pequeño aviso con la k calculada
+            if (source === 'medicion' && measured && measured.k) {
+              // Mostrar k calculada en resultado (breve)
+              const info = document.createElement('div');
+              info.style.marginTop = '8px';
+              info.style.color = '#ddd';
+              info.innerHTML = `k calculada: <strong>${Number(measured.k).toExponential(4)}</strong> (a partir de la medición: T después = ${measured.T_after} °C)`;
+              document.getElementById('resultado').appendChild(info);
+            }
+          }
+        });
+      }, 700);
+    } // finishAnimation
+  } // runAnimationSequence
+
+  /**********************************************
+   * Función para crear la gráfica (después de la animación)
+   **********************************************/
+  function createChart(tiempos, temps, coloresPuntos) {
+    if (chart) chart.destroy();
+
+    const ctx = document.getElementById('grafica').getContext('2d');
+
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: tiempos,
+        datasets: [{
+          label: 'Temperatura (°C)',
+          data: temps,
+          borderColor: '#b066ff',
+          backgroundColor: '#9b4dff33',
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: coloresPuntos,
+          pointBorderColor: coloresPuntos
+        }]
+      },
+      options: {
+        animation: {
+          duration: 900,
+          easing: 'easeOutQuart'
+        },
+        responsive: true,
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: {
+          tooltip: {
+            enabled: true,
+            backgroundColor: 'rgba(0,0,0,0.8)',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            borderColor: '#ffffff22',
+            borderWidth: 1,
+            callbacks: {
+              label: function(context) {
+                return `Tiempo: ${context.label} min → ${context.parsed.y.toFixed(2)} °C`;
+              }
+            }
+          },
+          legend: { labels: { color: '#fff' } }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Tiempo (min)', color: '#fff' },
+            ticks: { color: '#fff' },
+            grid: { color: 'rgba(255,255,255,0.1)' }
+          },
+          y: {
+            title: { display: true, text: 'Temperatura (°C)', color: '#fff' },
+            ticks: { color: '#fff' },
+            grid: { color: 'rgba(255,255,255,0.1)' }
+          }
+        }
+      }
+    });
+  }
+
+  /*********************
+   * Fondo de partículas
+   *********************/
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function createParticles() {
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1,
+        dx: (Math.random() - 0.5) * 0.8,
+        dy: (Math.random() - 0.5) * 0.8
+      });
+    }
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#b66bff';
+    ctx.fillStyle = 'rgba(180,120,255,0.7)';
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    });
+    requestAnimationFrame(drawParticles);
+  }
+
+  createParticles();
+  drawParticles();
+
+  </script>
+</body>
+</html>
